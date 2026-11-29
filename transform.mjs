@@ -7,8 +7,17 @@ export function transform(s) {
     return lines(s).map(l => {
         const u = new URL(l);
         if (!['http:', 'https:'].includes(u.protocol)) fail('Expected HTTP links');
-        for (const k of [...u.searchParams.keys()])
-            if (/^utm_/i.test(k) || ['fbclid', 'gclid', 'msclkid'].includes(k.toLowerCase())) u.searchParams.delete(k);
-        return u.href
+        if (!u.search) return u.href;
+        const q = u.href.indexOf('?'),
+            h = u.href.indexOf('#', q),
+            end = h < 0 ? u.href.length : h;
+        const keep = u.href.slice(q + 1, end).split('&').filter(part => {
+            let k = part.split('=')[0];
+            try {
+                k = decodeURIComponent(k.replaceAll('+', ' '))
+            } catch {}
+            return !(/^utm_/i.test(k) || ['fbclid', 'gclid', 'msclkid'].includes(k.toLowerCase()))
+        });
+        return u.href.slice(0, q) + (keep.length ? '?' + keep.join('&') : '') + u.href.slice(end)
     }).join('\n')
 }

@@ -18,3 +18,8 @@ test('empty input is rejected', () => {
   assert.throws(() => transform('  '));
   assert.notEqual(spawnSync(process.execPath, [cli], {input: ''}).status, 0);
 });
+test('other parameters and the fragment are kept byte for byte', () => {
+  assert.equal(transform('https://example.org/p?q=a%20b&flag&utm_source=x&t=~x&UTM%5Fmedium=y&e=1+2#frag'), 'https://example.org/p?q=a%20b&flag&t=~x&e=1+2#frag');
+  assert.equal(transform('https://example.org/p?utm_medium=a&fbclid=b#top'), 'https://example.org/p#top');
+  assert.equal(transform('https://example.org/p?gclid=1#'), 'https://example.org/p#');
+});
